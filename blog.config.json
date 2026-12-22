@@ -1,0 +1,43 @@
+{
+  "siteName": "Константин Кульков",
+  "siteUrl": "https://murzzsite.github.io/kulkov-psy",
+  "lang": "ru",
+  "repo": "murzzsite/kulkov-psy",
+  "ref": "4R974M8FM9",
+  "workerUrl": "https://lead-relay.leestygpt.workers.dev",
+  "blogTitle": "Психология близости и отношений",
+  "blogDescription": "Материалы о формате консультаций и вопросах близких отношений",
+  "homeTitle": "Статьи о близости и консультациях",
+  "author": {
+    "name": "Константин Кульков",
+    "jobTitle": "психолог, гештальт-терапевт",
+    "type": "Person"
+  },
+  "ctaTitle": "Хотите обсудить свою ситуацию?",
+  "ctaText": "Индивидуальная онлайн-консультация для взрослых, 50 минут, 5 000 ₽. Можно сначала задать вопрос о формате.",
+  "ctaButton": "Записаться",
+  "ctaUrl": "/#request",
+  "disclaimer": "Материал носит информационный характер, не является индивидуальной психологической или медицинской рекомендацией. Консультации для взрослых, 18+. Результат индивидуален и не гарантируется.",
+  "telegramNotify": false,
+  "cadenceDays": 7,
+  "homeLatest": 3,
+  "staticPages": [
+    "/",
+    "/presentation.html",
+    "/voprosy.html",
+    "/privacy.html",
+    "/consent.html"
+  ],
+  "indexNowKey": "4abfa07124e8b153aa1768ddfb846461",
+  "previewSecret": "1c72470ba4b6be85",
+  "theme": {
+    "accent": "var(--green)",
+    "surface": "var(--white)",
+    "ink": "var(--ink)",
+    "accent-soft": "color-mix(in srgb, var(--mk-accent) 10%, #ffffff)",
+    "bg": "var(--paper)",
+    "text": "var(--ink)",
+    "soft": "#42524a",
+    "line": "#d6dfd5"
+  }
+}

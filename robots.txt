@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://murzzsite.github.io/kulkov-psy/sitemap.xml

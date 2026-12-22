@@ -6,7 +6,8 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/4R974M8FM9'
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // два стула: расстояние меняет подпись
-  const range = $('#range'), stage = $('.stage'), says = $$('.say');
+  const range = $('#range'), stage = $('.stage'), says = $('.say');
+  if (!range || !stage || !says.length) return;
   let touched = false;
   const draw = () => {
     const v = +range.value;
