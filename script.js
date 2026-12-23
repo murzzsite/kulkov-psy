@@ -72,9 +72,5 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/4R974M8FM9'
     } finally { btn.disabled = false; }
   });
 
-  const ck = $('#cookie');
-  let seen = false;
-  try { seen = localStorage.getItem('cookie_ok') === '1'; } catch (e) {}
-  if (!seen) ck.hidden = false;
-  $('#cookieOk').addEventListener('click', () => { ck.hidden = true; try { localStorage.setItem('cookie_ok', '1'); } catch (e) {} });
+
 })();
