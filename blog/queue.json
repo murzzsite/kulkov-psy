@@ -1,7 +1,15 @@
 {
   "site": "https://murzzsite.github.io/kulkov-psy",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "awaiting": [
+    {
+      "slug": "kak-obgovorit-format-onlayn-konsultatsii",
+      "path": "articles/kak-obgovorit-format-onlayn-konsultatsii.md",
+      "title": "Как обсудить удобный формат онлайн-консультации психолога",
+      "description": "Перед записью на онлайн-консультацию полезно уточнить организационные вопросы. Это помогает выбрать время и пространство, в котором будет комфортно разговаривать.",
+      "reading_time": "2 мин чтения",
+      "preview_url": "https://murzzsite.github.io/kulkov-psy/blog/preview/9269582aa3f8/kak-obgovorit-format-onlayn-konsultatsii/"
+    },
     {
       "slug": "pervaya-konsultatsiya-psihologa-online",
       "path": "articles/pervaya-konsultatsiya-psihologa-online.md",
