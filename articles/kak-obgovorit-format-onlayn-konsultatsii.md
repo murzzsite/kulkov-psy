@@ -5,7 +5,8 @@ slug: kak-obgovorit-format-onlayn-konsultatsii
 h1: "Как обсудить удобный формат онлайн-консультации психолога"
 category: "Онлайн-консультации"
 author: "Константин Кульков"
-status: draft
+status: published
+date: 2026-12-25
 notified: false
 ---
 
