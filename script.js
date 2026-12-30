@@ -1,5 +1,27 @@
 const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/4R974M8FM9';
 
+// Add the label of the published link, never raw visitor parameters.
+function withChecklistSource(lead) {
+  if (typeof URLSearchParams !== 'function') return lead;
+  const params = new URLSearchParams(location.search);
+  const one = key => params.getAll(key).length === 1 ? params.get(key) : '';
+  if (one('utm_campaign') !== 'start27') return lead;
+  const labels = new Map([
+    ["max_1/channel", "MAX · Смыслы жизни / Психология между строк"],
+    ["max_2/channel", "MAX · Будет лучше. Психология и саморазвитие"],
+    ["max_3/channel", "MAX · Психология без сладкой глазури"],
+    ["max_4/channel", "MAX · Психология и саморазвитие · Astra"],
+    ["qr/offline", "QR-код"],
+    ["vk/post", "ВКонтакте"],
+    ["partner/referral", "Партнёр"],
+    ["maps/profile", "Карты"],
+    ["message/reply", "Личное сообщение"],
+    ["checklist/referral", "Памятка без метки площадки"]
+  ]);
+  const channel = labels.get(one('utm_source') + '/' + one('utm_medium'));
+  return channel ? { ...lead, 'Метка источника': channel } : lead;
+}
+
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -64,7 +86,7 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/4R974M8FM9'
     delete data.consent; delete data._gotcha;
     btn.disabled = true; status.textContent = 'Отправляем...';
     try {
-      const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withChecklistSource(data)) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       form.reset(); status.textContent = 'Заявка отправлена.';
     } catch (err) {
