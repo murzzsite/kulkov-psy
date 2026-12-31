@@ -27,30 +27,76 @@ function withChecklistSource(lead) {
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // два стула: расстояние меняет подпись
-  const range = $('#range'), stage = $('.stage'), says = $('.say');
-  if (!range || !stage || !says.length) return;
-  let touched = false;
-  const draw = () => {
-    const v = +range.value;
-    stage.style.setProperty('--v', v / 100);
-    const i = Math.min(3, Math.floor(v / 25));
-    says.forEach((s, k) => s.classList.toggle('on', k === i));
-    range.setAttribute('aria-valuetext', says[i].querySelector('h3').textContent);
-  };
-  range.addEventListener('input', () => { touched = true; draw(); });
-  draw();
+  // форма
+  const form = $('#leadForm'), status = $('#status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    {
+      const fields = e.currentTarget.elements;
+      if (fields._gotcha.value || e.currentTarget.querySelector('button[type="submit"]').disabled) return;
+      const feedback = document.getElementById('status');
+      const contactField = fields.phone;
+      const value = contactField.value.trim();
+      const digits = value.replace(/\D/g, '');
+      const phone = /^\+?[\d\s().–—-]+$/.test(value) && digits.length >= 8 && digits.length <= 15
+        && (!/^\+7/.test(value) || digits.length === 11);
+      const handle = /[\p{L}]/u.test(value) && value.length >= 3 && !/^(?:https?:\/\/)?t\.me\/?$/i.test(value);
+      if (!fields.name.value.trim()) {
+        feedback.textContent = 'Укажите, как к вам обращаться.';
+        fields.name.focus();
+        return;
+      }
+      if (!phone && !handle) {
+        feedback.textContent = 'Укажите полный номер телефона или ник в Telegram.';
+        contactField.focus();
+        return;
+      }
+    }
+    const btn = form.querySelector('button[type="submit"]');
+    const data = Object.fromEntries(new FormData(form));
+    if (data._gotcha) return;
+    if (!data.name.trim() || !data.phone.trim()) { status.textContent = 'Укажите имя и Telegram или телефон.'; return; }
+    if (!data.consent) { status.textContent = 'Отметьте согласие на обработку данных.'; return; }
+    delete data.consent; delete data._gotcha;
+    btn.disabled = true; status.textContent = 'Отправляем...';
+    try {
+      const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withChecklistSource(data)) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      form.reset(); status.textContent = 'Заявка отправлена.';
+    } catch (err) {
+      status.textContent = 'Не отправилось. Напишите, пожалуйста, в Telegram или ВКонтакте по ссылкам ниже.';
+    } finally { btn.disabled = false; }
+  });
 
-  // один раз показываем, что стулья двигаются
-  if (!reduce && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      setTimeout(() => { if (!touched) { range.value = 22; draw(); } }, 500);
-      setTimeout(() => { if (!touched) { range.value = 12; draw(); } }, 1100);
-    }, { threshold: .8 });
-    io.observe(stage);
+  form.querySelector('button[type="submit"]').disabled = false;
+
+  function initDistanceSlider() {
+    // два стула: расстояние меняет подпись
+    const range = $('#range'), stage = $('.stage'), says = $$('.say');
+    if (!range || !stage || says.length !== 4 || says.some(item => !item.querySelector("h3"))) return;
+    let touched = false;
+    const draw = () => {
+      const v = +range.value;
+      stage.style.setProperty('--v', v / 100);
+      const i = Math.min(3, Math.floor(v / 25));
+      says.forEach((s, k) => s.classList.toggle('on', k === i));
+      range.setAttribute('aria-valuetext', says[i].querySelector('h3').textContent);
+    };
+    range.addEventListener('input', () => { touched = true; draw(); });
+    draw();
+
+    // один раз показываем, что стулья двигаются
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setTimeout(() => { if (!touched) { range.value = 22; draw(); } }, 500);
+        setTimeout(() => { if (!touched) { range.value = 12; draw(); } }, 1100);
+      }, { threshold: .8 });
+      io.observe(stage);
+    }
   }
+  initDistanceSlider();
 
   // строки тем подсвечиваются по мере прокрутки
   const list = $('#lines'), items = $$('li', list);
@@ -73,26 +119,4 @@ function withChecklistSource(lead) {
 
   // появление при прокрутке (motion-kit)
   $$('main h2, .big, .q, .a, .flow li, .rules > div').forEach(el => el.setAttribute('data-reveal', ''));
-
-  // форма
-  const form = $('#leadForm'), status = $('#status');
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = form.querySelector('button[type="submit"]');
-    const data = Object.fromEntries(new FormData(form));
-    if (data._gotcha) return;
-    if (!data.name.trim() || !data.phone.trim()) { status.textContent = 'Укажите имя и Telegram или телефон.'; return; }
-    if (!data.consent) { status.textContent = 'Отметьте согласие на обработку данных.'; return; }
-    delete data.consent; delete data._gotcha;
-    btn.disabled = true; status.textContent = 'Отправляем...';
-    try {
-      const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withChecklistSource(data)) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      form.reset(); status.textContent = 'Заявка отправлена.';
-    } catch (err) {
-      status.textContent = 'Не отправилось. Напишите, пожалуйста, в Telegram или ВКонтакте по ссылкам ниже.';
-    } finally { btn.disabled = false; }
-  });
-
-
 })();
