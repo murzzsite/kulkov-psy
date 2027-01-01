@@ -29,8 +29,25 @@ function withChecklistSource(lead) {
 
   // форма
   const form = $('#leadForm'), status = $('#status');
+  let sendingLead = false;
+  async function submitLead(options) {
+    const request = new AbortController();
+    const deadline = setTimeout(() => request.abort(), 15000);
+    sendingLead = true;
+    try {
+      const response = await fetch(LEAD_ENDPOINT, { ...options, signal: request.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const receipt = await response.json();
+      if (!receipt || receipt.ok !== true) throw new Error('No delivery confirmation');
+    } finally {
+      clearTimeout(deadline);
+      sendingLead = false;
+    }
+  }
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (sendingLead) return;
     {
       const fields = e.currentTarget.elements;
       if (fields._gotcha.value || e.currentTarget.querySelector('button[type="submit"]').disabled) return;
@@ -60,11 +77,10 @@ function withChecklistSource(lead) {
     delete data.consent; delete data._gotcha;
     btn.disabled = true; status.textContent = 'Отправляем...';
     try {
-      const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withChecklistSource(data)) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      await submitLead({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withChecklistSource(data)) });
       form.reset(); status.textContent = 'Заявка отправлена.';
     } catch (err) {
-      status.textContent = 'Не отправилось. Напишите, пожалуйста, в Telegram или ВКонтакте по ссылкам ниже.';
+      status.textContent = 'Не удалось подтвердить отправку. Данные остались в форме. Напишите, пожалуйста, в Telegram или ВКонтакте по ссылкам ниже.';
     } finally { btn.disabled = false; }
   });
 
